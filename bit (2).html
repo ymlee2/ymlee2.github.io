@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비트와 바이트 - 컴퓨터 데이터의 기본 단위</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF6;
+    --paper:#FFFFFF;
+    --ink:#14161C;
+    --sub:#5B5E68;
+    --line:#E4E1D6;
+    --amber:#FFB627;
+    --amber-deep:#F08C00;
+    --navy:#1F2340;
+    --blue:#3457D5;
+    --mint:#06B58A;
+    --pad:6px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans KR',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Black Han Sans',sans-serif;
+    font-weight:400;
+    letter-spacing:0.01em;
+    margin:0;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px;}
+
+  /* nav */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,250,246,0.9);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:920px;margin:0 auto;padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{
+    font-family:'Black Han Sans',sans-serif;font-size:18px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .brand .dot{
+    width:10px;height:10px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 0 3px rgba(255,182,39,0.25);
+  }
+  .navlinks{display:flex;gap:22px;font-size:14px;color:var(--sub);}
+  .navlinks a{color:var(--sub);text-decoration:none;}
+  .navlinks a:hover{color:var(--ink);}
+  @media(max-width:560px){.navlinks{display:none;}}
+
+  /* circuit divider - signature motif */
+  .trace{
+    display:flex;align-items:center;gap:0;
+    max-width:920px;margin:0 auto;padding:0 24px;
+  }
+  .trace::before,.trace::after{
+    content:"";flex:1;height:1px;background:
+      repeating-linear-gradient(90deg,var(--line) 0 6px, transparent 6px 12px);
+  }
+  .trace .pad{
+    width:7px;height:7px;border-radius:1px;background:var(--amber);margin:0 10px;
+    box-shadow:0 0 0 3px rgba(255,182,39,0.15);
+  }
+
+  /* hero */
+  .hero{padding:76px 0 56px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;letter-spacing:0.14em;color:var(--amber-deep);
+    text-transform:uppercase;margin-bottom:18px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";width:16px;height:1px;background:var(--amber-deep);}
+  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.18;}
+  .hero .accent{color:var(--amber-deep);}
+  .hero p.lede{
+    margin-top:20px;font-size:17px;color:var(--sub);max-width:560px;
+  }
+
+  /* single-bit demo */
+  .bit-demo{
+    margin-top:44px;
+    display:flex;align-items:center;gap:28px;flex-wrap:wrap;
+  }
+  .lamp-switch{
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .lamp{
+    position:relative;
+    width:88px;height:88px;margin-bottom:32px;
+    border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
+    background:var(--navy);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:34px;
+    color:#6B7089;
+    transition:all .25s ease;
+    border:2px solid #2A2E4C;
+    cursor:pointer;
+    user-select:none;
+  }
+  .lamp::before{
+    content:"";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+    width:34px;height:10px;
+    background:repeating-linear-gradient(0deg,#4A4E74 0 3px,#2E3153 3px 5px);
+    border:2px solid #2A2E4C;border-top:none;
+  }
+  .lamp::after{
+    content:"";position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
+    width:22px;height:7px;border-radius:0 0 4px 4px;
+    background:#3A3D5C;border:2px solid #2A2E4C;border-top:none;
+  }
+  .lamp.on{
+    background:radial-gradient(circle at 35% 30%, #FFE9B0, var(--amber) 60%, var(--amber-deep) 100%);
+    color:#5A3600;
+    border-color:var(--amber-deep);
+    box-shadow:0 0 0 10px rgba(255,182,39,0.14), 0 0 34px rgba(255,182,39,0.55);
+  }
+  .lamp.on::before{background:repeating-linear-gradient(0deg,#D9A63C 0 3px,#8A6A1F 3px 5px);border-color:var(--amber-deep);}
+  .lamp.on::after{background:#8A6A1F;border-color:var(--amber-deep);}
+  .lamp:focus-visible{outline:3px solid var(--blue);outline-offset:3px;}
+  .lamp-caption{font-size:13px;color:var(--sub);}
+  .bit-demo-text{max-width:340px;font-size:15px;color:var(--sub);}
+  .bit-demo-text b{color:var(--ink);}
+
+  /* sections */
+  section{padding:64px 0;}
+  .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mint);
+    letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;
+  }
+  section h2{font-size:clamp(26px,4vw,36px);margin-bottom:16px;}
+  section .desc{color:var(--sub);font-size:15.5px;max-width:600px;margin-bottom:34px;}
+
+  /* explainer cards for "what is a bit" */
+  .card-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:640px){.card-row{grid-template-columns:1fr;}}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 24px;
+  }
+  .card .tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;
+    padding:3px 8px;border-radius:20px;margin-bottom:12px;
+  }
+  .tag.off{background:#EDEEF3;color:var(--navy);}
+  .tag.on{background:#FFF1D6;color:var(--amber-deep);}
+  .card h3{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:17px;margin-bottom:6px;}
+  .card p{font-size:14.5px;color:var(--sub);margin:0;}
+
+  /* byte builder - the signature interactive piece */
+  .byte-builder{
+    background:var(--navy);
+    border-radius:20px;
+    padding:36px 30px 30px;
+    color:#EDEFF7;
+    position:relative;
+    overflow:hidden;
+  }
+  .byte-builder::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size:18px 18px;
+    pointer-events:none;
+  }
+  .bb-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:26px;position:relative;}
+  .bb-top .label{font-family:'JetBrains Mono',monospace;font-size:12px;color:#9BA0C0;letter-spacing:0.08em;}
+  .switches{
+    display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;
+    position:relative;margin-bottom:28px;overflow-x:auto;padding:4px;
+  }
+  .switch-col{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:52px;}
+  .switch-col .place{font-family:'JetBrains Mono',monospace;font-size:10px;color:#6E739A;}
+  .bulb{
+    position:relative;
+    width:44px;height:44px;margin-bottom:18px;
+    border-radius:50% 50% 46% 46% / 55% 55% 45% 45%;
+    background:radial-gradient(circle at 35% 30%, #262A4E, #161933 70%);
+    border:1.5px solid #30355C;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;
+    color:#4B4F72;cursor:pointer;transition:all .2s ease;
+  }
+  /* screw-thread base under the glass, like a real bulb */
+  .bulb::before{
+    content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+    width:18px;height:6px;
+    background:repeating-linear-gradient(0deg,#4A4E74 0 2px,#2E3153 2px 3px);
+    border:1px solid #30355C;border-top:none;
+  }
+  .bulb::after{
+    content:"";position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);
+    width:12px;height:4px;border-radius:0 0 2px 2px;
+    background:#3A3D5C;border:1px solid #30355C;border-top:none;
+  }
+  .bulb.on{
+    background:radial-gradient(circle at 35% 30%, #FFF6DE, #FFE9B0 45%, var(--amber) 85%);
+    color:#5A3600;border-color:var(--amber-deep);
+    box-shadow:0 0 4px rgba(255,182,39,0.9), 0 0 26px rgba(255,182,39,0.65);
+  }
+  .bulb.on::before{background:repeating-linear-gradient(0deg,#D9A63C 0 2px,#8A6A1F 2px 3px);border-color:var(--amber-deep);}
+  .bulb.on::after{background:#8A6A1F;border-color:var(--amber-deep);}
+  .bulb:focus-visible{outline:3px solid var(--mint);outline-offset:4px;}
+  .switch-col .bitval{font-family:'JetBrains Mono',monospace;font-size:11px;color:#9BA0C0;}
+
+  .bb-readout{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;position:relative;
+  }
+  @media(max-width:640px){.bb-readout{grid-template-columns:1fr;}}
+  .readout-box{
+    background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;padding:14px 16px;
+  }
+  .readout-box .rlabel{font-size:11px;color:#9BA0C0;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;}
+  .readout-box .rvalue{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:#FFD873;word-break:break-word;}
+  .readout-box .rnote{font-size:12px;color:#7D82A6;margin-top:4px;}
+
+  /* units table */
+  .units-table{
+    width:100%;border-collapse:collapse;background:var(--paper);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  .units-table th,.units-table td{
+    padding:14px 16px;text-align:left;font-size:14.5px;border-bottom:1px solid var(--line);
+  }
+  .units-table th{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--sub);
+    text-transform:uppercase;letter-spacing:0.06em;background:#F5F4EE;
+  }
+  .units-table tr:last-child td{border-bottom:none;}
+  .units-table td.unit{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--blue);}
+  .units-table td.eg{color:var(--sub);}
+  @media(max-width:640px){
+    .units-table{font-size:13px;}
+    .units-table th,.units-table td{padding:10px 8px;}
+  }
+
+  /* quiz */
+  .quiz-list{display:flex;flex-direction:column;gap:16px;}
+  .quiz{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:28px 26px;
+  }
+  .quiz .q{font-weight:700;margin-bottom:16px;font-size:16px;}
+  .quiz .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    text-align:left;padding:12px 16px;border-radius:10px;border:1.5px solid var(--line);
+    background:var(--bg);cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:14.5px;
+    transition:all .15s ease;
+  }
+  .opt:hover{border-color:var(--blue);}
+  .opt.correct{border-color:var(--mint);background:#E7F8F1;color:#0A6B4F;font-weight:700;}
+  .opt.wrong{border-color:#E4695B;background:#FCEAE7;color:#B03A2E;}
+  .quiz .feedback{margin-top:14px;font-size:14px;color:var(--sub);min-height:20px;}
+
+  footer{
+    padding:40px 0 60px;text-align:center;color:var(--sub);font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot"></span> 비트 &amp; 바이트</div>
+    <nav class="navlinks">
+      <a href="#bit">비트</a>
+      <a href="#byte">바이트</a>
+      <a href="#units">단위</a>
+      <a href="#quiz">퀴즈</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <div class="eyebrow">컴퓨터 데이터의 기본 단위</div>
+  <h1>세상 모든 데이터는<br><span class="accent">0과 1</span>, 단 두 글자로 쓰인다</h1>
+  <p class="lede">사진 한 장, 노래 한 곡, 이 문장까지 — 컴퓨터 안에서는 전부 껐다 켰다 하는 스위치의 조합일 뿐이에요. 그 스위치 하나를 <b>비트(bit)</b>라고 부릅니다.</p>
+
+  <div class="bit-demo">
+    <div class="lamp-switch">
+      <div class="lamp" id="heroLamp" role="button" tabindex="0" aria-pressed="false" aria-label="비트 스위치 켜고 끄기">0</div>
+      <div class="lamp-caption">눌러서 켜보세요</div>
+    </div>
+    <div class="bit-demo-text">
+      전구가 꺼져 있으면 <b>0</b>, 켜져 있으면 <b>1</b>. 컴퓨터는 이 두 가지 상태만으로 모든 것을 표현해요. 이 스위치 하나가 바로 <b>1비트</b>입니다.
+    </div>
+  </div>
+</div>
+
+<div class="trace"><span class="pad"></span></div>
+
+<section id="bit">
+  <div class="wrap">
+    <div class="kicker">Chapter 01</div>
+    <h2>비트(bit)란 무엇일까?</h2>
+    <p class="desc">bit는 "binary digit(이진수)"를 줄인 말이에요. 정보를 표현하는 가장 작은 단위이며, 언제나 0 또는 1이라는 두 값 중 하나만 가질 수 있어요.</p>
+
+    <div class="card-row">
+      <div class="card">
+        <span class="tag off">OFF · 0</span>
+        <h3>전류가 흐르지 않는 상태</h3>
+        <p>스위치가 꺼진 것처럼, 컴퓨터 회로 안에 전류가 흐르지 않는 상태를 0으로 나타내요.</p>
+      </div>
+      <div class="card">
+        <span class="tag on">ON · 1</span>
+        <h3>전류가 흐르는 상태</h3>
+        <p>스위치가 켜진 것처럼, 회로에 전류가 흐르는 상태를 1로 나타내요. 이 두 상태의 조합이 모든 데이터를 만들어요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="trace"><span class="pad"></span></div>
+
+<section id="byte">
+  <div class="wrap">
+    <div class="kicker">Chapter 02</div>
+    <h2>비트 8개가 모이면, 1바이트</h2>
+    <p class="desc">비트 하나로는 딱 두 가지(0, 1)만 표현할 수 있어요. 그래서 비트 8개를 묶어 <b>1바이트(byte)</b>로 쓰기로 약속했죠. 아래 스위치를 직접 눌러서 나만의 바이트를 만들어보세요.</p>
+
+    <div class="byte-builder">
+      <div class="bb-top">
+        <span class="label">// BYTE BUILDER — 8 BITS</span>
+        <span class="label" id="bbHint">스위치를 눌러보세요 →</span>
+      </div>
+
+      <div class="switches" id="switchRow"></div>
+
+      <div class="bb-readout">
+        <div class="readout-box">
+          <div class="rlabel">이진수 (Binary)</div>
+          <div class="rvalue mono" id="binOut">00000000</div>
+          <div class="rnote">8비트 = 1바이트</div>
+        </div>
+        <div class="readout-box">
+          <div class="rlabel">십진수 (Decimal)</div>
+          <div class="rvalue mono" id="decOut">0</div>
+          <div class="rnote">0 ~ 255 사이의 값</div>
+        </div>
+        <div class="readout-box">
+          <div class="rlabel">아스키 문자</div>
+          <div class="rvalue mono" id="charOut">–</div>
+          <div class="rnote">32~126 범위일 때 표시</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="desc" style="margin-top:26px;margin-bottom:0;">1바이트는 2<sup>8</sup>, 즉 256가지의 서로 다른 값을 표현할 수 있어요. 그래서 영어 알파벳 한 글자, 숫자 하나를 담기에 딱 맞는 크기랍니다.</p>
+  </div>
+</section>
+
+<div class="trace"><span class="pad"></span></div>
+
+<section id="units">
+  <div class="wrap">
+    <div class="kicker">Chapter 03</div>
+    <h2>바이트가 쌓이면 어떻게 될까?</h2>
+    <p class="desc">바이트가 1,024개씩 모일 때마다 단위가 한 단계씩 커져요. 실제로 얼마나 큰 크기인지 비교해보세요.</p>
+
+    <table class="units-table">
+      <thead>
+        <tr><th>단위</th><th>크기</th><th>대략적인 예시</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="unit">1 Byte</td><td>8 bit</td><td class="eg">알파벳 한 글자</td></tr>
+        <tr><td class="unit">1 KB</td><td>1,024 Byte</td><td class="eg">짧은 메모 한 장 분량의 글자</td></tr>
+        <tr><td class="unit">1 MB</td><td>1,024 KB</td><td class="eg">사진 한 장, 노래 30초 분량</td></tr>
+        <tr><td class="unit">1 GB</td><td>1,024 MB</td><td class="eg">영화 한 편, 앱 여러 개</td></tr>
+        <tr><td class="unit">1 TB</td><td>1,024 GB</td><td class="eg">고화질 영화 약 200편</td></tr>
+        <tr><td class="unit">1 PB</td><td>1,024 TB</td><td class="eg">대형 데이터센터 저장 용량</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="trace"><span class="pad"></span></div>
+
+<section id="quiz">
+  <div class="wrap">
+    <div class="kicker">Quick Check</div>
+    <h2>제대로 이해했는지 확인해볼까요?</h2>
+    <div class="quiz-list">
+      <div class="quiz">
+        <div class="q">Q1. 8비트를 부르는 이름은 무엇일까요?</div>
+        <div class="opts">
+          <button class="opt" data-correct="false">1킬로바이트(KB)</button>
+          <button class="opt" data-correct="true">1바이트(Byte)</button>
+          <button class="opt" data-correct="false">1비트(bit)</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz">
+        <div class="q">Q2. 1바이트로 표현할 수 있는 값은 모두 몇 가지일까요?</div>
+        <div class="opts">
+          <button class="opt" data-correct="false">8가지</button>
+          <button class="opt" data-correct="false">16가지</button>
+          <button class="opt" data-correct="true">256가지</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz">
+        <div class="q">Q3. 1KB(킬로바이트)는 몇 바이트일까요?</div>
+        <div class="opts">
+          <button class="opt" data-correct="false">100바이트</button>
+          <button class="opt" data-correct="true">1,024바이트</button>
+          <button class="opt" data-correct="false">1,000,000바이트</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz">
+        <div class="q">Q4. bit라는 말은 무엇의 줄임말일까요?</div>
+        <div class="opts">
+          <button class="opt" data-correct="false">basic input transfer</button>
+          <button class="opt" data-correct="true">binary digit</button>
+          <button class="opt" data-correct="false">byte internal type</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz">
+        <div class="q">Q5. 스위치가 꺼져서 전류가 흐르지 않는 상태는 무엇으로 나타낼까요?</div>
+        <div class="opts">
+          <button class="opt" data-correct="true">0</button>
+          <button class="opt" data-correct="false">1</button>
+          <button class="opt" data-correct="false">-1</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  비트와 바이트 · 컴퓨터 데이터의 기본 단위를 익히는 페이지
+</footer>
+
+<script>
+  // hero single-bit lamp
+  const heroLamp = document.getElementById('heroLamp');
+  function toggleHero(){
+    const isOn = heroLamp.classList.toggle('on');
+    heroLamp.textContent = isOn ? '1' : '0';
+    heroLamp.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+  }
+  heroLamp.addEventListener('click', toggleHero);
+  heroLamp.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleHero(); }
+  });
+
+  // byte builder
+  const switchRow = document.getElementById('switchRow');
+  const bits = new Array(8).fill(0);
+
+  bits.forEach((_, i) => {
+    const col = document.createElement('div');
+    col.className = 'switch-col';
+
+    const place = document.createElement('div');
+    place.className = 'place';
+    place.textContent = '2^' + (7 - i);
+
+    const bulb = document.createElement('div');
+    bulb.className = 'bulb';
+    bulb.textContent = '0';
+    bulb.tabIndex = 0;
+    bulb.setAttribute('role','button');
+    bulb.setAttribute('aria-pressed','false');
+    bulb.setAttribute('aria-label', (7 - i) + '번째 자리 비트 켜고 끄기');
+
+    const val = document.createElement('div');
+    val.className = 'bitval';
+    val.textContent = Math.pow(2, 7 - i);
+
+    function toggleBulb(){
+      bits[i] = bits[i] ? 0 : 1;
+      bulb.textContent = bits[i];
+      bulb.classList.toggle('on', bits[i] === 1);
+      bulb.setAttribute('aria-pressed', bits[i] === 1 ? 'true' : 'false');
+      updateReadout();
+    }
+    bulb.addEventListener('click', toggleBulb);
+    bulb.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleBulb(); }
+    });
+
+    col.appendChild(place);
+    col.appendChild(bulb);
+    col.appendChild(val);
+    switchRow.appendChild(col);
+  });
+
+  const binOut = document.getElementById('binOut');
+  const decOut = document.getElementById('decOut');
+  const charOut = document.getElementById('charOut');
+  const bbHint = document.getElementById('bbHint');
+
+  function updateReadout(){
+    const binStr = bits.join('');
+    const dec = parseInt(binStr, 2);
+    binOut.textContent = binStr;
+    decOut.textContent = dec;
+    charOut.textContent = (dec >= 32 && dec <= 126) ? "'" + String.fromCharCode(dec) + "'" : '–';
+    bbHint.style.display = 'none';
+  }
+
+  // quiz (handles all question cards)
+  document.querySelectorAll('.quiz').forEach(quizEl => {
+    const opts = quizEl.querySelectorAll('.opt');
+    const feedback = quizEl.querySelector('.feedback');
+    opts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        opts.forEach(o => o.disabled = true);
+        const correct = btn.dataset.correct === 'true';
+        opts.forEach(o => {
+          if(o.dataset.correct === 'true') o.classList.add('correct');
+          else if(o === btn) o.classList.add('wrong');
+        });
+        feedback.textContent = correct ? '정답이에요! 👍' : '아쉬워요. 초록색으로 표시된 답이 정답이에요.';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
